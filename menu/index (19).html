@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Sabores de Liz - Delicias de Paiche y Más</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (Sans) & Playfair Display (Serif Elegante para Títulos Gastronómicos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <!-- FontAwesome for UI Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fffbf0',
+              100: '#fef3d6',
+              500: '#dfa129', // Oro cálido gastronómico
+              600: '#c5851b',
+              800: '#7e5008',
+              900: '#482c03',
+            },
+            accent: {
+              50: '#f1fcf5',
+              500: '#10b981', // Verde fresco (Cevichería/Ingredientes frescos)
+              600: '#059669',
+            },
+            dark: {
+              800: '#1e1b18', // Fondo elegante oscuro
+              900: '#141210',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilo de barra de scroll premium */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141210;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #dfa129;
+      border-radius: 3px;
+    }
+    
+    /* Animación de pulso para el badge de Online */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.1); opacity: 0.4; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .badge-pulse {
+      animation: pulse-ring 2s infinite ease-in-out;
+    }
+
+    /* Animación para el Drawer de compras */
+    .drawer-transition {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-dark-900 text-slate-100 font-sans selection:bg-brand-500 selection:text-dark-900">
+
+  <header class="sticky top-0 z-40 bg-dark-900/90 backdrop-blur-md border-b border-white/5 transition-all duration-300">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <!-- Logo o Título Comercial -->
+      <a href="#" class="flex items-center gap-3">
+        <div class="bg-gradient-to-tr from-brand-500 to-amber-600 w-10 h-10 rounded-xl flex items-center justify-center text-dark-900 shadow-lg shadow-brand-500/20">
+          <i class="fa-solid fa-utensils text-lg font-bold"></i>
+        </div>
+        <div>
+          <span class="block text-xs uppercase tracking-widest text-brand-500 font-bold leading-none">Sabores de Liz</span>
+          <span class="block font-serif text-lg font-bold text-white">Restaurant</span>
+        </div>
+      </a>
+
+      <!-- Navegación de Escritorio -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <a href="#menu" class="hover:text-brand-500 transition-colors">Nuestra Carta</a>
+        <a href="#nosotros" class="hover:text-brand-500 transition-colors">Nosotros</a>
+        <a href="#contacto" class="hover:text-brand-500 transition-colors">Ubicación</a>
+      </nav>
+
+      <!-- Botón de Carrito (Indicador dinámico) -->
+      <button onclick="toggleCartDrawer(true)" class="relative p-2.5 bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 transition-all duration-300 flex items-center gap-2 group">
+        <i class="fa-solid fa-shopping-bag text-brand-500 group-hover:scale-110 transition-transform"></i>
+        <span class="hidden sm:inline text-xs font-semibold">Mi Pedido</span>
+        <!-- Contador de Carrito -->
+        <span id="cart-counter" class="absolute -top-1.5 -right-1.5 bg-accent-500 text-white font-bold text-[10px] w-5.5 h-5.5 rounded-full flex items-center justify-center border-2 border-dark-900 scale-0 transition-transform">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="relative overflow-hidden pt-8 pb-16 md:py-24 bg-gradient-to-b from-dark-800 to-dark-900">
+      <!-- Elementos Abstractos de Fondo -->
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(223,161,41,0.08),transparent_50%)]"></div>
+      
+      <div class="max-w-6xl mx-auto px-4 relative z-10 grid md:grid-cols-2 gap-12 items-center">
+        <!-- Textos del Hero (Propuesta de Valor) -->
+        <div class="space-y-6 text-center md:text-left">
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-brand-500/10 border border-brand-500/20 text-brand-500 rounded-full text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-brand-500 animate-ping"></span>
+            Especialistas en Paiche Amazónico & Comida Criolla
+          </div>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
+            El auténtico sabor de nuestra tierra en <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 to-amber-400">tu mesa</span>
+          </h1>
+          <p class="text-slate-400 text-base sm:text-lg max-w-lg mx-auto md:mx-0 leading-relaxed">
+            Disfruta de pescados frescos de la cuenca amazónica y platos tradicionales con el inigualable sazón de Liz. ¡Pide en línea y te lo preparamos al instante!
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
+            <a href="#menu" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-brand-500 to-amber-500 hover:from-brand-600 hover:to-amber-600 text-dark-900 font-bold rounded-xl text-center shadow-lg shadow-brand-500/25 transition-all hover:-translate-y-0.5">
+              <i class="fa-solid fa-utensils mr-2"></i> Ver Menú y Pedir
+            </a>
+            <a href="#contacto" class="w-full sm:w-auto px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/10 font-semibold rounded-xl text-center transition-all">
+              <i class="fa-solid fa-location-dot mr-2 text-brand-500"></i> ¿Dónde estamos?
+            </a>
+          </div>
+        </div>
+
+        <!-- Banner Visual / Imagen Principal -->
+        <div class="relative">
+          <div class="absolute -inset-1.5 bg-gradient-to-r from-brand-500 to-accent-500 rounded-3xl blur-xl opacity-30"></div>
+          <div class="relative bg-dark-800 rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+            <img src="https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&q=80&w=800" alt="Ceviche de Paiche" class="w-full h-[320px] sm:h-[400px] object-cover hover:scale-105 transition-transform duration-700">
+            <!-- Tarjeta Flotante Promocional -->
+            <div class="absolute bottom-4 left-4 right-4 bg-dark-900/90 backdrop-blur-md border border-white/10 p-4 rounded-2xl flex items-center justify-between">
+              <div>
+                <p class="text-[10px] uppercase font-bold text-brand-500 tracking-wider">Recomendado de hoy</p>
+                <h3 class="font-serif font-bold text-white text-base">Ceviche de Paiche Fresco</h3>
+              </div>
+              <span class="bg-brand-500 text-dark-900 px-3 py-1.5 rounded-lg text-sm font-bold">55 Bs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="py-20 bg-dark-900">
+      <div class="max-w-6xl mx-auto px-4">
+        <!-- Encabezado de Sección -->
+        <div class="text-center max-w-2xl mx-auto mb-16">
+          <span class="text-xs uppercase tracking-widest text-brand-500 font-bold">Nuestra Carta</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-2">Platos elaborados al instante</h2>
+          <p class="text-slate-400 text-sm mt-3">Ingredientes de primera calidad seleccionados para darte el mejor sabor tradicional de la gastronomía nacional y marina.</p>
+        </div>
+
+        <!-- Catálogo de Productos (Grid) -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Producto 1: Ceviche de Pescado -->
+          <article class="bg-dark-800 rounded-2xl overflow-hidden border border-white/5 hover:border-brand-500/30 transition-all duration-300 flex flex-col group h-full shadow-lg hover:shadow-2xl">
+            <div class="relative overflow-hidden h-56">
+              <img src="ceviche_pescado.jpg" alt="Ceviche de pescado" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+              <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl text-brand-500 font-bold border border-white/10">
+                55 Bs
+              </div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow justify-between">
+              <div>
+                <h3 class="font-serif text-xl font-bold text-white mb-2 group-hover:text-brand-500 transition-colors">Ceviche de Pescado</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-4">Especialidad de la casa preparada con filete de paiche fresco de río, marinado con limón agrio y acompañado de camote dulce y lechuga fresca.</p>
+                <!-- Etiquetas de ingredientes -->
+                <div class="flex flex-wrap gap-1.5 mb-6">
+                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Paiche</span>
+                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Camote</span>
+                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Lechuga</span>
+                </div>
+              </div>
+              <button onclick="addToCart('ceviche-pescado', 'Ceviche de Pescado', 55, 'ceviche_pescado.jpg')" class="w-full py-3 bg-white/5 hover:bg-brand-500 hover:text-dark-900 border border-white/10 hover:border-brand-500 font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-plus text-xs"></i> Agregar al Pedido
+              </button>
+            </div>
+          </article>
+
+          <!-- Producto 2: Lomo Saltado -->
+          <article class="bg-dark-800 rounded-2xl overflow-hidden border border-white/5 hover:border-brand-500/30 transition-all duration-300 flex flex-col group h-full shadow-lg hover:shadow-2xl">
+            <div class="relative overflow-hidden h-56">
+              <img src="https://i.ytimg.com/vi/sWXRJbGi6yQ/maxresdefault.jpg" alt="Lomo saltado" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+              <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl text-brand-500 font-bold border border-white/10">
+                65 Bs
+              </div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow justify-between">
+              <div>
+                <h3 class="font-serif text-xl font-bold text-white mb-2 group-hover:text-brand-500 transition-colors">Lomo Saltado</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-4">Jugosos trozos de carne de lomo fino salteados al wok a fuego alto, mezclados con cebollas, tomates y servido con arroz blanco y papas fritas crujientes.</p>
+                <div class="flex flex-wrap gap-1.5 mb-6">
+                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Carne de lomo</span>
+                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Arroz blanco</span>
+                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Papa frita</span>
+                </div>
+              </div>
+              <button onclick="addToCart('lomo-saltado', 'Lomo Saltado', 65, 'https://i.ytimg.com/vi/sWXRJbGi6yQ/maxresdefault.jpg')" class="w-full py-3 bg-white/5 hover:bg-brand-500 hover:text-dark-900 border border-white/10 hover:border-brand-500 font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-plus text-xs"></i> Agregar al Pedido
+              </button>
+            </div>
+          </article>
+
+          <!-- Producto 3: Chicharrón de Pescado -->
+          <article class="bg-dark-800 rounded-2xl overflow-hidden border border-white/5 hover:border-brand-500/30 transition-all duration-300 flex flex-col group h-full shadow-lg hover:shadow-2xl">
+            <div class="relative overflow-hidden h-56">
+              <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=800" alt="Chicharrón de pescado" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+              <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl text-brand-500 font-bold border border-white/10">
+                55 Bs
+              </div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow justify-between">
+              <div>
+                <h3 class="font-serif text-xl font-bold text-white mb-2 group-hover:text-brand-500 transition-colors">Chicharrón de Pescado</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-4">Deliciosos trozos crujientes de pescado paiche sazonados y fritos a la perfección. Acompañados con yuca dorada frita y sarsa criolla de cebolla y ají.</p>
+                <div class="flex flex-wrap gap-1.5 mb-6">
+                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Pescado paiche</span>
+                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Yuca frita</span>
+                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Sarsa criolla</span>
+                </div>
+              </div>
+              <button onclick="addToCart('chicharron-pescado', 'Chicharrón de Pescado', 55, 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=800')" class="w-full py-3 bg-white/5 hover:bg-brand-500 hover:text-dark-900 border border-white/10 hover:border-brand-500 font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm">
+                <i class="fa-solid fa-plus text-xs"></i> Agregar al Pedido
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="nosotros" class="py-20 bg-dark-800 relative">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div class="space-y-6">
+            <span class="text-xs uppercase tracking-widest text-brand-500 font-bold">Calidad & Sabores</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white leading-tight">Por qué elegir Restaurant Sabores de Liz</h2>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Trabajamos con pescados autóctonos como el paiche, impulsando la pesca sostenible y brindando a nuestros comensales una experiencia gastronómica inigualable. Nuestro compromiso reside en la frescura de los ingredientes y la higiene estricta de cada preparación.
+            </p>
+            <div class="grid grid-cols-2 gap-6">
+              <div class="p-4 bg-dark-900 rounded-xl border border-white/5 flex items-start gap-3">
+                <i class="fa-solid fa-seedling text-brand-500 text-xl mt-1"></i>
+                <div>
+                  <h4 class="font-bold text-white text-sm">Fresco & Local</h4>
+                  <p class="text-slate-500 text-xs mt-1">Ingredientes frescos del día de alta calidad.</p>
+                </div>
+              </div>
+              <div class="p-4 bg-dark-900 rounded-xl border border-white/5 flex items-start gap-3">
+                <i class="fa-solid fa-fire text-brand-500 text-xl mt-1"></i>
+                <div>
+                  <h4 class="font-bold text-white text-sm">Hecho al Instante</h4>
+                  <p class="text-slate-500 text-xs mt-1">Salteados y ceviches elaborados al momento.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Imagen Secundaria / Ambiente -->
+          <div class="grid grid-cols-2 gap-4">
+            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=400" alt="Plato Gourmet" class="w-full h-48 object-cover rounded-2xl border border-white/10">
+            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=400" alt="Cocina Wok" class="w-full h-48 object-cover rounded-2xl border border-white/10 mt-8">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacto" class="py-20 bg-dark-900">
+      <div class="max-w-4xl mx-auto px-4 text-center">
+        <div class="bg-dark-800 rounded-3xl p-8 sm:p-12 border border-white/5 relative overflow-hidden shadow-xl">
+          <div class="absolute -top-12 -left-12 w-48 h-48 bg-brand-500/5 rounded-full blur-2xl"></div>
+          
+          <i class="fa-solid fa-map-location-dot text-brand-500 text-4xl mb-4"></i>
+          <h2 class="font-serif text-3xl font-bold text-white mb-2">Visítanos o Solicita Delivery</h2>
+          <p class="text-slate-400 text-sm max-w-lg mx-auto mb-8">Disfruta la mejor experiencia gastronómica directo en nuestro restaurante o pídelo cómodamente en casa.</p>
+          
+          <div class="grid sm:grid-cols-2 gap-6 text-left max-w-2xl mx-auto mb-8">
+            <div class="p-5 bg-dark-900 rounded-2xl border border-white/5">
+              <h4 class="text-xs uppercase text-brand-500 font-bold mb-1 tracking-wider">Ubicación Física</h4>
+              <p class="text-white text-sm font-semibold">4to anillo - doble via la guardia</p>
+              <p class="text-slate-400 text-xs mt-1">Calle Jenecheru, Santa Cruz, Bolivia</p>
+            </div>
+            <div class="p-5 bg-dark-900 rounded-2xl border border-white/5">
+              <h4 class="text-xs uppercase text-brand-500 font-bold mb-1 tracking-wider">Horario de Atención</h4>
+              <p class="text-white text-sm font-semibold">Martes a Domingo</p>
+              <p class="text-slate-400 text-xs mt-1">De 11:30 AM a 10:00 PM</p>
+            </div>
+          </div>
+
+          <a href="https://api.whatsapp.com/send?phone=59162143381" target="_blank" class="inline-flex items-center gap-2 px-6 py-3.5 bg-accent-500 hover:bg-accent-600 text-white font-bold rounded-xl transition-all shadow-md">
+            <i class="fa-brands fa-whatsapp text-lg"></i> Consultar por WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-dark-900 border-t border-white/5 py-12">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-6 text-sm text-slate-500">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/5 w-8 h-8 rounded-lg flex items-center justify-center text-brand-500 font-bold">
+          <i class="fa-solid fa-utensils text-xs"></i>
+        </div>
+        <p class="font-medium text-slate-400">&copy; 2026 Restaurant Sabores de Liz. Todos los derechos reservados.</p>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#menu" class="hover:text-brand-500 transition-colors">Menú</a>
+        <a href="#contacto" class="hover:text-brand-500 transition-colors">Ubicación</a>
+        <a href="https://api.whatsapp.com/send?phone=59162143381" class="text-slate-400 hover:text-brand-500 transition-colors"><i class="fa-brands fa-whatsapp text-lg"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <aside id="cart-drawer" class="fixed inset-0 z-50 pointer-events-none">
+    <!-- Backdrop Fades In/Out -->
+    <div id="cart-backdrop" onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-black/60 opacity-0 transition-opacity duration-300 pointer-events-none"></div>
+    
+    <!-- Drawer Container Slides In/Out -->
+    <div id="cart-panel" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-dark-800 border-l border-white/10 shadow-2xl flex flex-col justify-between transform translate-x-full drawer-transition pointer-events-auto">
+      
+      <!-- Drawer Header -->
+      <div class="p-6 border-b border-white/15 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-shopping-bag text-brand-500"></i>
+          <h3 class="font-serif text-lg font-bold text-white">Tu Orden</h3>
+        </div>
+        <button onclick="toggleCartDrawer(false)" class="p-1.5 hover:bg-white/10 text-slate-400 hover:text-white rounded-lg transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Content (Items List) -->
+      <div id="cart-items-container" class="flex-grow overflow-y-auto p-6 space-y-4">
+        <!-- Generado dinámicamente -->
+        <div class="text-center py-12 text-slate-500">
+          <i class="fa-solid fa-clipboard-list text-4xl mb-3 opacity-20"></i>
+          <p class="text-sm">Tu carrito está vacío</p>
+          <button onclick="toggleCartDrawer(false)" class="mt-4 px-4 py-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-500 rounded-lg text-xs font-semibold">Ver Menú</button>
+        </div>
+      </div>
+
+      <!-- Drawer Footer & Form (Only shown if cart has items) -->
+      <div id="cart-checkout-section" class="border-t border-white/15 bg-dark-900 p-6 space-y-4 hidden">
+        <h4 class="text-xs uppercase text-brand-500 font-bold mb-1 tracking-wider"><i class="fa-solid fa-paper-plane mr-1"></i> Datos de entrega</h4>
+        
+        <!-- Checkout Form Fields -->
+        <form id="checkout-form" class="space-y-3" onsubmit="event.preventDefault();">
+          <div>
+            <label for="client-name" class="block text-[11px] text-slate-400 font-medium mb-1">Tu Nombre *</label>
+            <input type="text" id="client-name" required placeholder="Ej: Fernando Rojas" class="w-full bg-dark-800 border border-white/10 focus:border-brand-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 font-medium mb-1">Método de Entrega *</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-center gap-2 p-2.5 bg-dark-800 border border-white/10 rounded-xl text-xs font-medium cursor-pointer text-slate-300 has-[:checked]:border-brand-500 has-[:checked]:text-brand-500 transition-colors">
+                <input type="radio" name="delivery-type" value="delivery" checked onclick="toggleAddressField(true)" class="hidden">
+                <i class="fa-solid fa-motorcycle"></i> Delivery a Domicilio
+              </label>
+              <label class="flex items-center justify-center gap-2 p-2.5 bg-dark-800 border border-white/10 rounded-xl text-xs font-medium cursor-pointer text-slate-300 has-[:checked]:border-brand-500 has-[:checked]:text-brand-500 transition-colors">
+                <input type="radio" name="delivery-type" value="pickup" onclick="toggleAddressField(false)" class="hidden">
+                <i class="fa-solid fa-shop"></i> Retiro en Local
+              </label>
+            </div>
+          </div>
+          <div id="address-field-container">
+            <label for="client-address" class="block text-[11px] text-slate-400 font-medium mb-1">Dirección de Envío *</label>
+            <input type="text" id="client-address" required value="4to anillo - doble via la guardia - calle jenecheru" placeholder="Calle, Nro, Zona" class="w-full bg-dark-800 border border-white/10 focus:border-brand-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none transition-colors">
+          </div>
+        </form>
+
+        <!-- Pricing Summary -->
+        <div class="pt-2 border-t border-white/5 space-y-1.5 text-sm">
+          <div class="flex items-center justify-between text-slate-400 text-xs">
+            <span>Subtotal</span>
+            <span id="summary-subtotal">0 Bs</span>
+          </div>
+          <div id="shipping-row" class="flex items-center justify-between text-slate-400 text-xs">
+            <span>Costo de Envío (A convenir)</span>
+            <span class="text-accent-500 font-medium">Por calcular</span>
+          </div>
+          <div class="flex items-center justify-between text-white font-bold text-base pt-1">
+            <span>Total del Pedido</span>
+            <span id="summary-total" class="text-brand-500">0 Bs</span>
+          </div>
+        </div>
+
+        <!-- Checkout Trigger Button -->
+        <button onclick="submitOrder()" class="w-full py-4 bg-accent-500 hover:bg-accent-600 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent-500/10">
+          <i class="fa-brands fa-whatsapp text-lg"></i> Confirmar Pedido por WhatsApp
+        </button>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="fixed top-24 right-4 z-50 pointer-events-none flex flex-col gap-2 w-full max-w-xs sm:max-w-sm"></div>
+
+  <!-- FLOATING WHATSAPP CTA BADGE -->
+  <a href="https://api.whatsapp.com/send?phone=59162143381&text=%C2%A1Hola%21+Me+gustar%C3%ADa+hacer+una+consulta+sobre+el+men%C3%BA." target="_blank" class="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 p-3 sm:p-3.5 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-full sm:rounded-2xl shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 group">
+    <!-- Visual Pulsing Ring -->
+    <span class="absolute -inset-1 rounded-full sm:rounded-2xl bg-[#25D366] badge-pulse -z-10"></span>
+    <i class="fa-brands fa-whatsapp text-2xl"></i>
+    <!-- Info Container (Hidden on small screens, expands dynamically) -->
+    <div class="hidden sm:block text-left pr-2 leading-none">
+      <span class="block text-[9px] uppercase tracking-widest text-emerald-100 font-bold">¿Tienes dudas?</span>
+      <span class="block text-xs font-extrabold flex items-center gap-1.5 mt-0.5">
+        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+        ¡Hola! Estoy online
+      </span>
+    </div>
+  </a>
+
+  <script>
+    // Configuración y variables del restaurante
+    const WHATSAPP_NUMBER = "59162143381";
+    let cart = [];
+
+    // Cargar carrito del almacenamiento local si existe
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedCart = localStorage.getItem('sabores_de_liz_cart');
+      if (savedCart) {
+        try {
+          cart = JSON.parse(savedCart);
+          updateCartUI();
+        } catch (e) {
+          cart = [];
+        }
+      }
+    });
+
+    // Control del Drawer del Carrito
+    function toggleCartDrawer(open) {
+      const backdrop = document.getElementById('cart-backdrop');
+      const panel = document.getElementById('cart-panel');
+      const drawer = document.getElementById('cart-drawer');
+
+      if (open) {
+        drawer.classList.remove('pointer-events-none');
+        backdrop.classList.add('opacity-100', 'pointer-events-auto');
+        panel.classList.remove('translate-x-full');
+      } else {
+        backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+        panel.classList.add('translate-x-full');
+        // Esperar a la animación para quitar interacciones
+        setTimeout(() => {
+          if (panel.classList.contains('translate-x-full')) {
+            drawer.classList.add('pointer-events-none');
+          }
+        }, 300);
+      }
+    }
+
+    // Mostrar u ocultar el campo de dirección según el tipo de despacho
+    function toggleAddressField(show) {
+      const container = document.getElementById('address-field-container');
+      const addressInput = document.getElementById('client-address');
+      
+      if (show) {
+        container.classList.remove('hidden');
+        addressInput.setAttribute('required', 'true');
+      } else {
+        container.classList.add('hidden');
+        addressInput.removeAttribute('required');
+      }
+    }
+
+    // Añadir producto al carrito
+    function addToCart(id, name, price, img) {
+      const existingItem = cart.find(item => item.id === id);
+      
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ id, name, price, img, quantity: 1 });
+      }
+
+      saveCartState();
+      updateCartUI();
+      showToast(`<i class="fa-solid fa-circle-check text-accent-500 mr-2"></i> Se agregó <strong>${name}</strong> a tu pedido.`);
+      
+      // Autoabrir el carrito para generar microinteracción y guiar al checkout (Principio CRO)
+      setTimeout(() => toggleCartDrawer(true), 350);
+    }
+
+    // Actualizar cantidad de un artículo en el carrito
+    function updateQuantity(id, change) {
+      const item = cart.find(item => item.id === id);
+      if (!item) return;
+
+      item.quantity += change;
+
+      if (item.quantity <= 0) {
+        cart = cart.filter(item => item.id !== id);
+      }
+
+      saveCartState();
+      updateCartUI();
+    }
+
+    // Quitar artículo completo del carrito
+    function removeFromCart(id, name) {
+      cart = cart.filter(item => item.id !== id);
+      saveCartState();
+      updateCartUI();
+      showToast(`<i class="fa-solid fa-trash text-rose-500 mr-2"></i> Se eliminó <strong>${name}</strong>.`);
+    }
+
+    // Guardar estado del carrito
+    function saveCartState() {
+      localStorage.setItem('sabores_de_liz_cart', JSON.stringify(cart));
+    }
+
+    // Renderizar listado de productos del carrito y calcular sumas
+    function updateCartUI() {
+      const container = document.getElementById('cart-items-container');
+      const checkoutSection = document.getElementById('cart-checkout-section');
+      const counter = document.getElementById('cart-counter');
+      
+      // Actualizar contador del header
+      const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+      if (totalItems > 0) {
+        counter.textContent = totalItems;
+        counter.classList.remove('scale-0');
+        counter.classList.add('scale-100');
+        checkoutSection.classList.remove('hidden');
+      } else {
+        counter.classList.add('scale-0');
+        counter.classList.remove('scale-100');
+        checkoutSection.classList.add('hidden');
+      }
+
+      // Si el carrito está vacío, mostrar pantalla amigable
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 text-slate-500">
+            <i class="fa-solid fa-clipboard-list text-4xl mb-3 opacity-20"></i>
+            <p class="text-sm">Tu pedido está listo para ser armado</p>
+            <p class="text-xs text-slate-600 mt-1">Elige delicias en nuestra carta principal.</p>
+            <button onclick="toggleCartDrawer(false)" class="mt-5 px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-dark-900 rounded-xl text-xs font-bold transition-all shadow-md">Ver Menú</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Renderizar productos
+      let html = '<div class="space-y-4">';
+      let subtotal = 0;
+
+      cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        subtotal += itemTotal;
+
+        html += `
+          <div class="flex items-center gap-4 bg-dark-900/60 p-3 rounded-2xl border border-white/5 group">
+            <img src="${item.img}" alt="${item.name}" class="w-16 h-16 object-cover rounded-xl border border-white/10">
+            <div class="flex-grow min-w-0">
+              <h4 class="font-bold text-white text-sm truncate">${item.name}</h4>
+              <p class="text-brand-500 text-xs font-semibold mt-0.5">${item.price} Bs</p>
+              
+              <!-- Selector de cantidad -->
+              <div class="flex items-center gap-3 mt-2">
+                <div class="flex items-center bg-dark-800 rounded-lg border border-white/10 p-0.5">
+                  <button onclick="updateQuantity('${item.id}', -1)" class="w-6 h-6 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 rounded-md transition-colors text-xs font-bold">-</button>
+                  <span class="w-6 text-center text-xs font-bold text-white">${item.quantity}</span>
+                  <button onclick="updateQuantity('${item.id}', 1)" class="w-6 h-6 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 rounded-md transition-colors text-xs font-bold">+</button>
+                </div>
+                <button onclick="removeFromCart('${item.id}', '${item.name}')" class="text-slate-500 hover:text-rose-500 text-xs transition-colors p-1" title="Eliminar plato">
+                  <i class="fa-solid fa-trash-can"></i>
+                </div>
+              </div>
+            </div>
+            <div class="text-right pl-2">
+              <span class="block font-bold text-slate-200 text-sm whitespace-nowrap">${itemTotal} Bs</span>
+            </div>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      container.innerHTML = html;
+
+      // Actualizar bloques del checkout footer
+      document.getElementById('summary-subtotal').textContent = `${subtotal} Bs`;
+      
+      // Control de costo de envío
+      const deliveryType = document.querySelector('input[name="delivery-type"]:checked').value;
+      const shippingRow = document.getElementById('shipping-row');
+      
+      if (deliveryType === 'pickup') {
+        shippingRow.classList.add('hidden');
+        document.getElementById('summary-total').textContent = `${subtotal} Bs`;
+      } else {
+        shippingRow.classList.remove('hidden');
+        document.getElementById('summary-total').textContent = `${subtotal} Bs`;
+      }
+    }
+
+    // Confirmar Pedido y Enviar a la API de WhatsApp
+    function submitOrder() {
+      const name = document.getElementById('client-name').value.trim();
+      const deliveryType = document.querySelector('input[name="delivery-type"]:checked').value;
+      const address = document.getElementById('client-address').value.trim();
+
+      // Validación de Inputs
+      if (!name) {
+        showToast('<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i> Por favor, introduce tu nombre para el pedido.');
+        document.getElementById('client-name').focus();
+        return;
+      }
+
+      if (deliveryType === 'delivery' && !address) {
+        showToast('<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i> Por favor, ingresa una dirección válida para el envío.');
+        document.getElementById('client-address').focus();
+        return;
+      }
+
+      // Estructurar el cuerpo del mensaje de manera tabular
+      let subtotal = 0;
+      let itemsMessage = "";
+
+      cart.forEach((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        subtotal += itemTotal;
+        itemsMessage += `• ${item.quantity}x ${item.name} (${item.price} Bs) | Sub: ${itemTotal} Bs\n`;
+      });
+
+      const orderTypeLabel = deliveryType === 'delivery' ? '🛵 Delivery a Domicilio' : '🛍️ Retirar en Local';
+      const addressSection = deliveryType === 'delivery' ? `📍 *Dirección:* ${address}\n` : '';
+
+      const msg = `*NUEVO PEDIDO - RESTAURANT SABORES DE LIZ* 🍽️\n` +
+                  `-----------------------------------------\n` +
+                  `👤 *Cliente:* ${name}\n` +
+                  `📦 *Método:* ${orderTypeLabel}\n` +
+                  `${addressSection}` +
+                  `-----------------------------------------\n` +
+                  `📋 *Detalle del Pedido:*\n` +
+                  `${itemsMessage}` +
+                  `-----------------------------------------\n` +
+                  `💰 *Total a pagar:* *${subtotal} Bs.*\n` +
+                  `-----------------------------------------\n` +
+                  `¡Hola! Confirmo mi pedido por favor. Estaré atento a sus indicaciones. 😋`;
+
+      const encodedMessage = encodeURIComponent(msg);
+      const whatsappURL = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodedMessage}`;
+
+      // Mostrar confirmación visual de éxito
+      showToast('<i class="fa-solid fa-check-circle text-emerald-500 mr-2"></i> Redireccionándote a WhatsApp...');
+      
+      // Limpiar carrito después del envío (CRO: evitar envíos repetidos accidentalmente)
+      setTimeout(() => {
+        cart = [];
+        saveCartState();
+        updateCartUI();
+        toggleCartDrawer(false);
+        // Redirigir al cliente
+        window.open(whatsappURL, '_blank');
+      }, 1500);
+    }
+
+    // Sistema de Alertas Flotantes No-Invasivas (Sustituto de alert() prohibido)
+    function showToast(htmlContent) {
+      const container = document.getElementById('toast-container');
+      
+      const toast = document.createElement('div');
+      toast.className = "bg-dark-800/95 backdrop-blur-md border border-white/10 p-4 rounded-2xl shadow-2xl flex items-center justify-between text-sm text-slate-100 pointer-events-auto transition-all duration-300 transform translate-x-12 opacity-0";
+      toast.innerHTML = `
+        <div class="flex-grow pr-4 text-xs font-semibold leading-relaxed">${htmlContent}</div>
+        <button class="text-slate-500 hover:text-white transition-colors" onclick="this.parentElement.remove()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      `;
+
+      container.appendChild(toast);
+
+      // Gatillar animación de entrada
+      setTimeout(() => {
+        toast.classList.remove('translate-x-12', 'opacity-0');
+      }, 50);
+
+      // Remover automáticamente
+      setTimeout(() => {
+        toast.classList.add('translate-x-12', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+  </script>
+</body>
+</html>
