@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Restaurant Sabores de Liz - Delicias de Paiche y Más</title>
+  <title>Menú Digital | Restaurant Sabores de Liz</title>
+  <meta name="theme-color" content="#141210">
+  <meta name="description" content="Descubre el menú de Restaurant Sabores de Liz: pescados y mariscos, comida criolla, bebidas y postres. Realiza tu pedido por WhatsApp.">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -72,6 +74,118 @@
     /* Animación para el Drawer de compras */
     .drawer-transition {
       transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* El panel completo se desplaza como una sola columna: evita que
+       el formulario de entrega comprima u oculte los productos del carrito. */
+    #cart-panel {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      justify-content: flex-start;
+      -webkit-overflow-scrolling: touch;
+    }
+    #cart-panel > .cart-drawer-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex: 0 0 auto;
+      background: rgba(30, 27, 24, .97);
+      backdrop-filter: blur(12px);
+    }
+    #cart-items-container {
+      flex: 0 0 auto;
+      min-height: 0;
+      overflow: visible;
+    }
+    #cart-checkout-section {
+      flex: 0 0 auto;
+    }
+
+    /* Confirmación discreta: el producto recién agregado aparece primero
+       y se resalta brevemente sin cubrir el contenido del carrito. */
+    .cart-item-recent {
+      border-color: rgba(16, 185, 129, .55) !important;
+      animation: cartItemAdded 1.7s ease-out;
+    }
+    @keyframes cartItemAdded {
+      0% { box-shadow: 0 0 0 3px rgba(16, 185, 129, .28); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cart-item-recent { animation: none; }
+    }
+
+    @media (max-width: 640px) {
+      #cart-items-container { padding: 1rem; }
+      #cart-checkout-section { padding: 1rem; }
+      #cart-checkout-section .checkout-submit-button { padding-top: .9rem; padding-bottom: .9rem; }
+    }
+
+    /* Filtros de categorías del menú */
+    .category-filters {
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .category-filters::-webkit-scrollbar { display: none; }
+    .category-filter {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .75rem 1rem;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 9999px;
+      background: rgba(255,255,255,.04);
+      color: #cbd5e1;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .025em;
+      text-transform: uppercase;
+      transition: all .2s ease;
+      white-space: nowrap;
+    }
+    .category-filter:hover {
+      border-color: rgba(223,161,41,.55);
+      color: #dfa129;
+      background: rgba(223,161,41,.08);
+    }
+    .category-filter.is-active {
+      color: #141210;
+      border-color: #dfa129;
+      background: linear-gradient(135deg, #dfa129, #fbbf24);
+      box-shadow: 0 8px 24px rgba(223,161,41,.16);
+    }
+    .filter-count {
+      min-width: 1.25rem;
+      height: 1.25rem;
+      padding: 0 .3rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      background: rgba(255,255,255,.12);
+      font-size: .65rem;
+    }
+    .category-filter.is-active .filter-count {
+      color: #fff;
+      background: rgba(20,18,16,.28);
+    }
+    .product-placeholder {
+      background: radial-gradient(circle at 30% 25%, rgba(223,161,41,.22), transparent 48%), linear-gradient(135deg, #29231d, #141210);
+    }
+    .product-card { animation: productFadeIn .25s ease both; }
+    @keyframes productFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .product-card { animation: none; }
+      .category-filter { transition: none; }
     }
   </style>
 </head>
@@ -162,81 +276,22 @@
           <p class="text-slate-400 text-sm mt-3">Ingredientes de primera calidad seleccionados para darte el mejor sabor tradicional de la gastronomía nacional y marina.</p>
         </div>
 
-        <!-- Catálogo de Productos (Grid) -->
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          <!-- Producto 1: Ceviche de Pescado -->
-          <article class="bg-dark-800 rounded-2xl overflow-hidden border border-white/5 hover:border-brand-500/30 transition-all duration-300 flex flex-col group h-full shadow-lg hover:shadow-2xl">
-            <div class="relative overflow-hidden h-56">
-              <img src="ceviche_pescado.jpg" alt="Ceviche de pescado" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-              <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl text-brand-500 font-bold border border-white/10">
-                55 Bs
-              </div>
+        <!-- Filtros de categorías -->
+        <div class="mb-8">
+          <div class="flex flex-col items-center gap-4">
+            <p class="text-xs uppercase tracking-[0.2em] text-slate-500 font-semibold">Explora nuestro menú</p>
+            <div id="category-filters" class="category-filters flex flex-nowrap md:flex-wrap justify-start md:justify-center gap-2.5 w-full pb-2 md:pb-0" role="group" aria-label="Filtrar productos por categoría">
+              <button type="button" class="category-filter is-active" data-category="TODOS" aria-pressed="true">Todos <span class="filter-count" data-count-for="TODOS">5</span></button>
+              <button type="button" class="category-filter" data-category="PESCADOS Y MARISCOS" aria-pressed="false">Pescados y mariscos <span class="filter-count" data-count-for="PESCADOS Y MARISCOS">2</span></button>
+              <button type="button" class="category-filter" data-category="COMIDA CRIOLLA" aria-pressed="false">Comida criolla <span class="filter-count" data-count-for="COMIDA CRIOLLA">1</span></button>
+              <button type="button" class="category-filter" data-category="BEBIDAS Y POSTRES" aria-pressed="false">Bebidas y postres <span class="filter-count" data-count-for="BEBIDAS Y POSTRES">2</span></button>
             </div>
-            <div class="p-6 flex flex-col flex-grow justify-between">
-              <div>
-                <h3 class="font-serif text-xl font-bold text-white mb-2 group-hover:text-brand-500 transition-colors">Ceviche de Pescado</h3>
-                <p class="text-slate-400 text-sm leading-relaxed mb-4">Especialidad de la casa preparada con filete de paiche fresco de río, marinado con limón agrio y acompañado de camote dulce y lechuga fresca.</p>
-                <!-- Etiquetas de ingredientes -->
-                <div class="flex flex-wrap gap-1.5 mb-6">
-                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Paiche</span>
-                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Camote</span>
-                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Lechuga</span>
-                </div>
-              </div>
-              <button onclick="addToCart('ceviche-pescado', 'Ceviche de Pescado', 55, 'ceviche_pescado.jpg')" class="w-full py-3 bg-white/5 hover:bg-brand-500 hover:text-dark-900 border border-white/10 hover:border-brand-500 font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm">
-                <i class="fa-solid fa-plus text-xs"></i> Agregar al Pedido
-              </button>
-            </div>
-          </article>
-
-          <!-- Producto 2: Lomo Saltado -->
-          <article class="bg-dark-800 rounded-2xl overflow-hidden border border-white/5 hover:border-brand-500/30 transition-all duration-300 flex flex-col group h-full shadow-lg hover:shadow-2xl">
-            <div class="relative overflow-hidden h-56">
-              <img src="https://i.ytimg.com/vi/sWXRJbGi6yQ/maxresdefault.jpg" alt="Lomo saltado" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-              <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl text-brand-500 font-bold border border-white/10">
-                65 Bs
-              </div>
-            </div>
-            <div class="p-6 flex flex-col flex-grow justify-between">
-              <div>
-                <h3 class="font-serif text-xl font-bold text-white mb-2 group-hover:text-brand-500 transition-colors">Lomo Saltado</h3>
-                <p class="text-slate-400 text-sm leading-relaxed mb-4">Jugosos trozos de carne de lomo fino salteados al wok a fuego alto, mezclados con cebollas, tomates y servido con arroz blanco y papas fritas crujientes.</p>
-                <div class="flex flex-wrap gap-1.5 mb-6">
-                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Carne de lomo</span>
-                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Arroz blanco</span>
-                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Papa frita</span>
-                </div>
-              </div>
-              <button onclick="addToCart('lomo-saltado', 'Lomo Saltado', 65, 'https://i.ytimg.com/vi/sWXRJbGi6yQ/maxresdefault.jpg')" class="w-full py-3 bg-white/5 hover:bg-brand-500 hover:text-dark-900 border border-white/10 hover:border-brand-500 font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm">
-                <i class="fa-solid fa-plus text-xs"></i> Agregar al Pedido
-              </button>
-            </div>
-          </article>
-
-          <!-- Producto 3: Chicharrón de Pescado -->
-          <article class="bg-dark-800 rounded-2xl overflow-hidden border border-white/5 hover:border-brand-500/30 transition-all duration-300 flex flex-col group h-full shadow-lg hover:shadow-2xl">
-            <div class="relative overflow-hidden h-56">
-              <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=800" alt="Chicharrón de pescado" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
-              <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl text-brand-500 font-bold border border-white/10">
-                55 Bs
-              </div>
-            </div>
-            <div class="p-6 flex flex-col flex-grow justify-between">
-              <div>
-                <h3 class="font-serif text-xl font-bold text-white mb-2 group-hover:text-brand-500 transition-colors">Chicharrón de Pescado</h3>
-                <p class="text-slate-400 text-sm leading-relaxed mb-4">Deliciosos trozos crujientes de pescado paiche sazonados y fritos a la perfección. Acompañados con yuca dorada frita y sarsa criolla de cebolla y ají.</p>
-                <div class="flex flex-wrap gap-1.5 mb-6">
-                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Pescado paiche</span>
-                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Yuca frita</span>
-                  <span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">Sarsa criolla</span>
-                </div>
-              </div>
-              <button onclick="addToCart('chicharron-pescado', 'Chicharrón de Pescado', 55, 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=800')" class="w-full py-3 bg-white/5 hover:bg-brand-500 hover:text-dark-900 border border-white/10 hover:border-brand-500 font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm">
-                <i class="fa-solid fa-plus text-xs"></i> Agregar al Pedido
-              </button>
-            </div>
-          </article>
+          </div>
         </div>
+
+        <!-- Los productos se generan desde el catálogo definido en este mismo HTML. -->
+        <div id="product-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8" aria-live="polite"></div>
+        <p id="empty-category-message" class="hidden text-center text-slate-400 py-12">Próximamente agregaremos productos a esta categoría.</p>
       </div>
     </section>
 
@@ -326,10 +381,10 @@
     <div id="cart-backdrop" onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-black/60 opacity-0 transition-opacity duration-300 pointer-events-none"></div>
     
     <!-- Drawer Container Slides In/Out -->
-    <div id="cart-panel" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-dark-800 border-l border-white/10 shadow-2xl flex flex-col justify-between transform translate-x-full drawer-transition pointer-events-auto">
+    <div id="cart-panel" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-dark-800 border-l border-white/10 shadow-2xl flex flex-col justify-start transform translate-x-full drawer-transition pointer-events-auto">
       
       <!-- Drawer Header -->
-      <div class="p-6 border-b border-white/15 flex items-center justify-between">
+      <div class="cart-drawer-header p-5 sm:p-6 border-b border-white/15 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-shopping-bag text-brand-500"></i>
           <h3 class="font-serif text-lg font-bold text-white">Tu Orden</h3>
@@ -340,7 +395,8 @@
       </div>
 
       <!-- Drawer Content (Items List) -->
-      <div id="cart-items-container" class="flex-grow overflow-y-auto p-6 space-y-4">
+      <div id="cart-live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      <div id="cart-items-container" class="flex-none min-h-0 overflow-visible p-4 sm:p-6 space-y-4">
         <!-- Generado dinámicamente -->
         <div class="text-center py-12 text-slate-500">
           <i class="fa-solid fa-clipboard-list text-4xl mb-3 opacity-20"></i>
@@ -350,7 +406,7 @@
       </div>
 
       <!-- Drawer Footer & Form (Only shown if cart has items) -->
-      <div id="cart-checkout-section" class="border-t border-white/15 bg-dark-900 p-6 space-y-4 hidden">
+      <div id="cart-checkout-section" class="flex-none border-t border-white/15 bg-dark-900 p-4 sm:p-6 space-y-3 sm:space-y-4 hidden">
         <h4 class="text-xs uppercase text-brand-500 font-bold mb-1 tracking-wider"><i class="fa-solid fa-paper-plane mr-1"></i> Datos de entrega</h4>
         
         <!-- Checkout Form Fields -->
@@ -395,9 +451,16 @@
         </div>
 
         <!-- Checkout Trigger Button -->
-        <button onclick="submitOrder()" class="w-full py-4 bg-accent-500 hover:bg-accent-600 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent-500/10">
+        <button onclick="submitOrder()" class="checkout-submit-button w-full py-4 bg-accent-500 hover:bg-accent-600 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent-500/10">
           <i class="fa-brands fa-whatsapp text-lg"></i> Confirmar Pedido por WhatsApp
         </button>
+
+        <!-- La opción de seguir ordenando queda al final del checkout. -->
+        <div id="cart-continue-row" class="pt-1">
+          <button type="button" onclick="continueShopping()" class="w-full py-3.5 bg-gradient-to-r from-[#F2B544] to-[#FFD36A] hover:from-[#FFD36A] hover:to-[#F2B544] border border-[#FFE09A] text-[#24180A] rounded-xl text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(242,181,68,0.30)] hover:shadow-[0_8px_24px_rgba(242,181,68,0.42)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE09A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141210]">
+            <i class="fa-solid fa-arrow-left"></i> Seguir ordenando
+          </button>
+        </div>
       </div>
 
     </div>
@@ -422,275 +485,395 @@
   </a>
 
   <script>
-    // Configuración y variables del restaurante
+    // Catálogo estático inicial con precios confirmados. Antigravity podrá extraerlo posteriormente a productos.json.
     const WHATSAPP_NUMBER = "59162143381";
-    let cart = [];
+    const CATEGORIES = [
+      "PESCADOS Y MARISCOS",
+      "COMIDA CRIOLLA",
+      "BEBIDAS Y POSTRES"
+    ];
 
-    // Cargar carrito del almacenamiento local si existe
-    document.addEventListener("DOMContentLoaded", () => {
-      const savedCart = localStorage.getItem('sabores_de_liz_cart');
-      if (savedCart) {
-        try {
-          cart = JSON.parse(savedCart);
-          updateCartUI();
-        } catch (e) {
-          cart = [];
-        }
+    const PRODUCTS = [
+      {
+        id: "ceviche-pescado",
+        name: "Ceviche de Pescado",
+        category: "PESCADOS Y MARISCOS",
+        price: 55,
+        description: "Especialidad de la casa preparada con filete de paiche fresco de río, marinado con limón agrio y acompañado de camote dulce y lechuga fresca.",
+        tags: ["Paiche", "Camote", "Lechuga"],
+        image: "ceviche_pescado.jpg",
+        imageAlt: "Ceviche de pescado"
+      },
+      {
+        id: "chicharron-pescado",
+        name: "Chicharrón de Pescado",
+        category: "PESCADOS Y MARISCOS",
+        price: 55,
+        description: "Deliciosos trozos crujientes de pescado paiche sazonados y fritos a la perfección. Acompañados con yuca dorada frita y sarsa criolla de cebolla y ají.",
+        tags: ["Pescado paiche", "Yuca frita", "Sarsa criolla"],
+        image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=800",
+        imageAlt: "Chicharrón de pescado"
+      },
+      {
+        id: "lomo-saltado",
+        name: "Lomo Saltado",
+        category: "COMIDA CRIOLLA",
+        price: 65,
+        description: "Jugosos trozos de carne de lomo fino salteados al wok a fuego alto, mezclados con cebollas, tomates y servido con arroz blanco y papas fritas crujientes.",
+        tags: ["Carne de lomo", "Arroz blanco", "Papa frita"],
+        image: "https://i.ytimg.com/vi/sWXRJbGi6yQ/maxresdefault.jpg",
+        imageAlt: "Lomo saltado"
+      },
+      {
+        id: "picarones",
+        name: "Picarones",
+        category: "BEBIDAS Y POSTRES",
+        price: 25,
+        description: "Postre tradicional para disfrutar como un dulce final.",
+        tags: ["Postre"],
+        image: "picarones.jpg",
+        imageAlt: "Picarones"
+      },
+      {
+        id: "chicha-morada",
+        name: "Chicha Morada",
+        category: "BEBIDAS Y POSTRES",
+        price: 45,
+        description: "Bebida tradicional y refrescante.",
+        tags: ["Bebida"],
+        image: "chicha_morada.jpg",
+        imageAlt: "Chicha morada"
       }
+    ];
+
+    let cart = [];
+    let activeCategory = "TODOS";
+    let lastAddedProductId = null;
+    let addHighlightTimeout = null;
+    const CART_ORDER_VERSION_KEY = "sabores_de_liz_cart_order";
+
+    const money = (value) => `${Number(value).toFixed(2).replace(/\.00$/, "")} Bs`;
+    const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCategoryCounts();
+      renderProducts();
+      bindCategoryFilters();
+      loadCartState();
+      updateCartUI();
+      toggleAddressField(document.querySelector('input[name="delivery-type"]:checked')?.value !== "pickup");
     });
 
-    // Control del Drawer del Carrito
-    function toggleCartDrawer(open) {
-      const backdrop = document.getElementById('cart-backdrop');
-      const panel = document.getElementById('cart-panel');
-      const drawer = document.getElementById('cart-drawer');
+    function renderCategoryCounts() {
+      document.querySelectorAll("[data-count-for]").forEach((badge) => {
+        const category = badge.dataset.countFor;
+        const count = category === "TODOS"
+          ? PRODUCTS.length
+          : PRODUCTS.filter((product) => product.category === category).length;
+        badge.textContent = count;
+      });
+    }
 
+    function bindCategoryFilters() {
+      document.querySelectorAll(".category-filter").forEach((button) => {
+        button.addEventListener("click", () => {
+          activeCategory = button.dataset.category;
+          document.querySelectorAll(".category-filter").forEach((item) => {
+            const selected = item === button;
+            item.classList.toggle("is-active", selected);
+            item.setAttribute("aria-pressed", String(selected));
+          });
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("product-grid");
+      const emptyMessage = document.getElementById("empty-category-message");
+      const visibleProducts = PRODUCTS.filter((product) =>
+        activeCategory === "TODOS" || product.category === activeCategory
+      );
+
+      grid.innerHTML = visibleProducts.map((product) => {
+        const priceLabel = money(product.price);
+        const action = `<button type="button" onclick="addToCart('${product.id}')" class="w-full py-3 bg-white/5 hover:bg-brand-500 hover:text-dark-900 border border-white/10 hover:border-brand-500 font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-cart-plus text-sm"></i> Agregar al carrito</button>`;
+        const tags = product.tags.map((tag) => `<span class="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded-full text-slate-300">${escapeHTML(tag)}</span>`).join("");
+        const imageMarkup = product.image
+          ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.imageAlt)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.style.display='none'">`
+          : "";
+
+        return `
+          <article class="product-card bg-dark-800 rounded-2xl overflow-hidden border border-white/5 hover:border-brand-500/30 transition-all duration-300 flex flex-col group h-full shadow-lg hover:shadow-2xl" data-product-id="${escapeHTML(product.id)}">
+            <div class="relative overflow-hidden h-56 product-placeholder">
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-brand-500/80 gap-2">
+                <i class="fa-solid ${product.category === "BEBIDAS Y POSTRES" ? (product.id === "picarones" ? "fa-cookie-bite" : "fa-glass-water") : "fa-utensils"} text-4xl"></i>
+                <span class="text-[10px] uppercase tracking-widest font-semibold">Fotografía del producto</span>
+              </div>
+              ${imageMarkup}
+              <div class="absolute top-4 right-4 bg-dark-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl text-brand-500 font-bold border border-white/10">${priceLabel}</div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow justify-between">
+              <div>
+                <span class="inline-flex text-[9px] uppercase tracking-wider font-bold text-brand-500 bg-brand-500/10 border border-brand-500/20 rounded-full px-2.5 py-1 mb-3">${escapeHTML(product.category)}</span>
+                <h3 class="font-serif text-xl font-bold text-white mb-2 group-hover:text-brand-500 transition-colors">${escapeHTML(product.name)}</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-4">${escapeHTML(product.description)}</p>
+                <div class="flex flex-wrap gap-1.5 mb-6">${tags}</div>
+              </div>
+              ${action}
+            </div>
+          </article>`;
+      }).join("");
+
+      emptyMessage.classList.toggle("hidden", visibleProducts.length > 0);
+    }
+
+    function getProduct(id) {
+      return PRODUCTS.find((product) => product.id === id);
+    }
+
+    function loadCartState() {
+      try {
+        const savedCart = JSON.parse(localStorage.getItem("sabores_de_liz_cart") || "[]");
+        cart = Array.isArray(savedCart) ? savedCart.filter((item) => {
+          const product = getProduct(item.id);
+          return product && product.price !== null;
+        }).map((item) => ({ id: item.id, quantity: Math.max(1, Number(item.quantity) || 1) })) : [];
+
+        // Las versiones anteriores agregaban al final; invertir una sola vez
+        // conserva primero el producto que se añadió más recientemente.
+        if (localStorage.getItem(CART_ORDER_VERSION_KEY) !== "newest-first-v1") {
+          cart.reverse();
+          localStorage.setItem(CART_ORDER_VERSION_KEY, "newest-first-v1");
+        }
+      } catch (error) {
+        cart = [];
+      }
+      saveCartState();
+    }
+
+    function toggleCartDrawer(open) {
+      const backdrop = document.getElementById("cart-backdrop");
+      const panel = document.getElementById("cart-panel");
+      const drawer = document.getElementById("cart-drawer");
       if (open) {
-        drawer.classList.remove('pointer-events-none');
-        backdrop.classList.add('opacity-100', 'pointer-events-auto');
-        panel.classList.remove('translate-x-full');
+        drawer.classList.remove("pointer-events-none");
+        backdrop.classList.add("opacity-100", "pointer-events-auto");
+        panel.scrollTop = 0;
+        panel.classList.remove("translate-x-full");
       } else {
-        backdrop.classList.remove('opacity-100', 'pointer-events-auto');
-        panel.classList.add('translate-x-full');
-        // Esperar a la animación para quitar interacciones
+        backdrop.classList.remove("opacity-100", "pointer-events-auto");
+        panel.classList.add("translate-x-full");
         setTimeout(() => {
-          if (panel.classList.contains('translate-x-full')) {
-            drawer.classList.add('pointer-events-none');
-          }
+          if (panel.classList.contains("translate-x-full")) drawer.classList.add("pointer-events-none");
         }, 300);
       }
     }
 
-    // Mostrar u ocultar el campo de dirección según el tipo de despacho
+    function continueShopping() {
+      toggleCartDrawer(false);
+      const menuSection = document.getElementById("menu");
+      if (menuSection) menuSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function toggleAddressField(show) {
-      const container = document.getElementById('address-field-container');
-      const addressInput = document.getElementById('client-address');
-      
+      const container = document.getElementById("address-field-container");
+      const addressInput = document.getElementById("client-address");
       if (show) {
-        container.classList.remove('hidden');
-        addressInput.setAttribute('required', 'true');
+        container.classList.remove("hidden");
+        addressInput.setAttribute("required", "true");
       } else {
-        container.classList.add('hidden');
-        addressInput.removeAttribute('required');
+        container.classList.add("hidden");
+        addressInput.removeAttribute("required");
       }
     }
 
-    // Añadir producto al carrito
-    function addToCart(id, name, price, img) {
-      const existingItem = cart.find(item => item.id === id);
-      
-      if (existingItem) {
+    function addToCart(id) {
+      const product = getProduct(id);
+      if (!product || product.price === null) return;
+
+      // El artículo recién agregado (o vuelto a seleccionar) siempre queda primero.
+      const existingIndex = cart.findIndex((item) => item.id === id);
+      if (existingIndex >= 0) {
+        const [existingItem] = cart.splice(existingIndex, 1);
         existingItem.quantity += 1;
+        cart.unshift(existingItem);
       } else {
-        cart.push({ id, name, price, img, quantity: 1 });
+        cart.unshift({ id, quantity: 1 });
       }
+
+      lastAddedProductId = id;
+      if (addHighlightTimeout) clearTimeout(addHighlightTimeout);
 
       saveCartState();
       updateCartUI();
-      showToast(`<i class="fa-solid fa-circle-check text-accent-500 mr-2"></i> Se agregó <strong>${name}</strong> a tu pedido.`);
-      
-      // Autoabrir el carrito para generar microinteracción y guiar al checkout (Principio CRO)
-      setTimeout(() => toggleCartDrawer(true), 350);
+      toggleCartDrawer(true);
+
+      // Confirmación accesible, sin una notificación flotante que tape los productos.
+      const liveStatus = document.getElementById("cart-live-status");
+      if (liveStatus) liveStatus.textContent = `${product.name} se agregó a tu orden y aparece al principio del carrito.`;
+
+      addHighlightTimeout = setTimeout(() => {
+        const container = document.getElementById("cart-items-container");
+        const recentItem = Array.from(container.querySelectorAll("[data-cart-item-id]"))
+          .find((element) => element.dataset.cartItemId === id);
+        if (recentItem) recentItem.classList.remove("cart-item-recent");
+        if (lastAddedProductId === id) lastAddedProductId = null;
+      }, 1800);
     }
 
-    // Actualizar cantidad de un artículo en el carrito
+    function consultProduct(id) {
+      const product = getProduct(id);
+      if (!product) return;
+      const message = `¡Hola! Quisiera consultar el precio y la disponibilidad de ${product.name} en el menú de Sabores de Liz.`;
+      window.open(`https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+    }
+
     function updateQuantity(id, change) {
-      const item = cart.find(item => item.id === id);
+      const item = cart.find((entry) => entry.id === id);
       if (!item) return;
-
       item.quantity += change;
-
-      if (item.quantity <= 0) {
-        cart = cart.filter(item => item.id !== id);
-      }
-
+      if (item.quantity <= 0) cart = cart.filter((entry) => entry.id !== id);
       saveCartState();
       updateCartUI();
     }
 
-    // Quitar artículo completo del carrito
-    function removeFromCart(id, name) {
-      cart = cart.filter(item => item.id !== id);
+    function removeFromCart(id) {
+      const product = getProduct(id);
+      cart = cart.filter((item) => item.id !== id);
       saveCartState();
       updateCartUI();
-      showToast(`<i class="fa-solid fa-trash text-rose-500 mr-2"></i> Se eliminó <strong>${name}</strong>.`);
     }
 
-    // Guardar estado del carrito
     function saveCartState() {
-      localStorage.setItem('sabores_de_liz_cart', JSON.stringify(cart));
+      localStorage.setItem("sabores_de_liz_cart", JSON.stringify(cart));
+      localStorage.setItem(CART_ORDER_VERSION_KEY, "newest-first-v1");
     }
 
-    // Renderizar listado de productos del carrito y calcular sumas
     function updateCartUI() {
-      const container = document.getElementById('cart-items-container');
-      const checkoutSection = document.getElementById('cart-checkout-section');
-      const counter = document.getElementById('cart-counter');
-      
-      // Actualizar contador del header
-      const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
-      if (totalItems > 0) {
-        counter.textContent = totalItems;
-        counter.classList.remove('scale-0');
-        counter.classList.add('scale-100');
-        checkoutSection.classList.remove('hidden');
-      } else {
-        counter.classList.add('scale-0');
-        counter.classList.remove('scale-100');
-        checkoutSection.classList.add('hidden');
-      }
+      const container = document.getElementById("cart-items-container");
+      const checkoutSection = document.getElementById("cart-checkout-section");
+      const counter = document.getElementById("cart-counter");
+      const continueRow = document.getElementById("cart-continue-row");
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      continueRow.classList.toggle("hidden", totalItems === 0);
+      counter.textContent = totalItems;
+      counter.classList.toggle("scale-0", totalItems === 0);
+      counter.classList.toggle("scale-100", totalItems > 0);
+      checkoutSection.classList.toggle("hidden", totalItems === 0);
 
-      // Si el carrito está vacío, mostrar pantalla amigable
       if (cart.length === 0) {
         container.innerHTML = `
           <div class="text-center py-16 text-slate-500">
             <i class="fa-solid fa-clipboard-list text-4xl mb-3 opacity-20"></i>
-            <p class="text-sm">Tu pedido está listo para ser armado</p>
-            <p class="text-xs text-slate-600 mt-1">Elige delicias en nuestra carta principal.</p>
+            <p class="text-sm">Tu carrito está vacío</p>
+            <p class="text-xs text-slate-600 mt-1">Elige tus platos favoritos de nuestra carta.</p>
             <button onclick="toggleCartDrawer(false)" class="mt-5 px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-dark-900 rounded-xl text-xs font-bold transition-all shadow-md">Ver Menú</button>
-          </div>
-        `;
+          </div>`;
+        document.getElementById("summary-subtotal").textContent = "0 Bs";
+        document.getElementById("summary-total").textContent = "0 Bs";
         return;
       }
 
-      // Renderizar productos
-      let html = '<div class="space-y-4">';
       let subtotal = 0;
-
-      cart.forEach(item => {
-        const itemTotal = item.price * item.quantity;
-        subtotal += itemTotal;
-
-        html += `
-          <div class="flex items-center gap-4 bg-dark-900/60 p-3 rounded-2xl border border-white/5 group">
-            <img src="${item.img}" alt="${item.name}" class="w-16 h-16 object-cover rounded-xl border border-white/10">
-            <div class="flex-grow min-w-0">
-              <h4 class="font-bold text-white text-sm truncate">${item.name}</h4>
-              <p class="text-brand-500 text-xs font-semibold mt-0.5">${item.price} Bs</p>
-              
-              <!-- Selector de cantidad -->
-              <div class="flex items-center gap-3 mt-2">
+      container.innerHTML = `<div class="space-y-4">${cart.map((item) => {
+        const product = getProduct(item.id);
+        if (!product) return "";
+        const lineTotal = product.price * item.quantity;
+        subtotal += lineTotal;
+        const image = product.image ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" onerror="this.style.display='none'" class="w-16 h-16 object-cover rounded-xl border border-white/10">` : `<div class="w-16 h-16 rounded-xl product-placeholder flex items-center justify-center text-brand-500"><i class="fa-solid fa-utensils"></i></div>`;
+        const recentClass = item.id === lastAddedProductId ? " cart-item-recent" : "";
+        return `
+          <div data-cart-item-id="${escapeHTML(product.id)}" class="flex items-start gap-3 bg-dark-900/60 p-3 rounded-2xl border border-white/5${recentClass}">
+            ${image}
+            <div class="flex-1 min-w-0">
+              <h4 class="font-bold text-white text-sm leading-snug whitespace-normal break-words">${escapeHTML(product.name)}</h4>
+              <p class="text-brand-500 text-xs font-semibold mt-1">${money(product.price)} <span class="text-slate-500 font-normal">c/u</span></p>
+              <div class="flex flex-wrap items-center gap-3 mt-3">
                 <div class="flex items-center bg-dark-800 rounded-lg border border-white/10 p-0.5">
-                  <button onclick="updateQuantity('${item.id}', -1)" class="w-6 h-6 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 rounded-md transition-colors text-xs font-bold">-</button>
-                  <span class="w-6 text-center text-xs font-bold text-white">${item.quantity}</span>
-                  <button onclick="updateQuantity('${item.id}', 1)" class="w-6 h-6 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 rounded-md transition-colors text-xs font-bold">+</button>
+                  <button type="button" onclick="updateQuantity('${product.id}', -1)" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-white rounded-md text-xs font-bold" aria-label="Disminuir cantidad">−</button>
+                  <span class="w-7 text-center text-xs font-bold text-white">${item.quantity}</span>
+                  <button type="button" onclick="updateQuantity('${product.id}', 1)" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-white rounded-md text-xs font-bold" aria-label="Aumentar cantidad">+</button>
                 </div>
-                <button onclick="removeFromCart('${item.id}', '${item.name}')" class="text-slate-500 hover:text-rose-500 text-xs transition-colors p-1" title="Eliminar plato">
-                  <i class="fa-solid fa-trash-can"></i>
-                </div>
+                <button type="button" onclick="removeFromCart('${product.id}')" class="text-slate-500 hover:text-rose-500 text-xs p-1" title="Eliminar plato"><i class="fa-solid fa-trash-can"></i> Eliminar</button>
               </div>
             </div>
-            <div class="text-right pl-2">
-              <span class="block font-bold text-slate-200 text-sm whitespace-nowrap">${itemTotal} Bs</span>
-            </div>
-          </div>
-        `;
-      });
+            <div class="text-right pl-1 shrink-0"><span class="block font-bold text-slate-200 text-sm whitespace-nowrap">${money(lineTotal)}</span><span class="block text-[10px] text-slate-500 mt-1">Subtotal</span></div>
+          </div>`;
+      }).join("")}</div>`;
 
-      html += '</div>';
-      container.innerHTML = html;
-
-      // Actualizar bloques del checkout footer
-      document.getElementById('summary-subtotal').textContent = `${subtotal} Bs`;
-      
-      // Control de costo de envío
+      document.getElementById("summary-subtotal").textContent = money(subtotal);
+      document.getElementById("summary-total").textContent = money(subtotal);
       const deliveryType = document.querySelector('input[name="delivery-type"]:checked').value;
-      const shippingRow = document.getElementById('shipping-row');
-      
-      if (deliveryType === 'pickup') {
-        shippingRow.classList.add('hidden');
-        document.getElementById('summary-total').textContent = `${subtotal} Bs`;
-      } else {
-        shippingRow.classList.remove('hidden');
-        document.getElementById('summary-total').textContent = `${subtotal} Bs`;
-      }
+      document.getElementById("shipping-row").classList.toggle("hidden", deliveryType === "pickup");
     }
 
-    // Confirmar Pedido y Enviar a la API de WhatsApp
     function submitOrder() {
-      const name = document.getElementById('client-name').value.trim();
+      if (cart.length === 0) return;
+      const name = document.getElementById("client-name").value.trim();
       const deliveryType = document.querySelector('input[name="delivery-type"]:checked').value;
-      const address = document.getElementById('client-address').value.trim();
-
-      // Validación de Inputs
+      const address = document.getElementById("client-address").value.trim();
       if (!name) {
         showToast('<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i> Por favor, introduce tu nombre para el pedido.');
-        document.getElementById('client-name').focus();
+        document.getElementById("client-name").focus();
         return;
       }
-
-      if (deliveryType === 'delivery' && !address) {
+      if (deliveryType === "delivery" && !address) {
         showToast('<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i> Por favor, ingresa una dirección válida para el envío.');
-        document.getElementById('client-address').focus();
+        document.getElementById("client-address").focus();
         return;
       }
 
-      // Estructurar el cuerpo del mensaje de manera tabular
       let subtotal = 0;
       let itemsMessage = "";
-
-      cart.forEach((item, index) => {
-        const itemTotal = item.price * item.quantity;
+      cart.forEach((item) => {
+        const product = getProduct(item.id);
+        if (!product || product.price === null) return;
+        const itemTotal = product.price * item.quantity;
         subtotal += itemTotal;
-        itemsMessage += `• ${item.quantity}x ${item.name} (${item.price} Bs) | Sub: ${itemTotal} Bs\n`;
+        itemsMessage += `• ${item.quantity}x ${product.name} (${money(product.price)}) | Sub: ${money(itemTotal)}\n`;
       });
 
-      const orderTypeLabel = deliveryType === 'delivery' ? '🛵 Delivery a Domicilio' : '🛍️ Retirar en Local';
-      const addressSection = deliveryType === 'delivery' ? `📍 *Dirección:* ${address}\n` : '';
+      const orderTypeLabel = deliveryType === "delivery" ? "🛵 Delivery a Domicilio" : "🛍️ Retirar en Local";
+      const addressSection = deliveryType === "delivery" ? `📍 *Dirección:* ${address}\n` : "";
+      const message = `*NUEVO PEDIDO - RESTAURANT SABORES DE LIZ* 🍽️\n` +
+        `-----------------------------------------\n` +
+        `👤 *Cliente:* ${name}\n` +
+        `📦 *Método:* ${orderTypeLabel}\n` +
+        addressSection +
+        `-----------------------------------------\n` +
+        `📋 *Detalle del Pedido:*\n` +
+        itemsMessage +
+        `-----------------------------------------\n` +
+        `💰 *Total a pagar:* *${money(subtotal)}*\n` +
+        `-----------------------------------------\n` +
+        `¡Hola! Confirmo mi pedido por favor. Estaré atento a sus indicaciones. 😋`;
 
-      const msg = `*NUEVO PEDIDO - RESTAURANT SABORES DE LIZ* 🍽️\n` +
-                  `-----------------------------------------\n` +
-                  `👤 *Cliente:* ${name}\n` +
-                  `📦 *Método:* ${orderTypeLabel}\n` +
-                  `${addressSection}` +
-                  `-----------------------------------------\n` +
-                  `📋 *Detalle del Pedido:*\n` +
-                  `${itemsMessage}` +
-                  `-----------------------------------------\n` +
-                  `💰 *Total a pagar:* *${subtotal} Bs.*\n` +
-                  `-----------------------------------------\n` +
-                  `¡Hola! Confirmo mi pedido por favor. Estaré atento a sus indicaciones. 😋`;
-
-      const encodedMessage = encodeURIComponent(msg);
-      const whatsappURL = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodedMessage}`;
-
-      // Mostrar confirmación visual de éxito
+      const whatsappURL = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(message)}`;
       showToast('<i class="fa-solid fa-check-circle text-emerald-500 mr-2"></i> Redireccionándote a WhatsApp...');
-      
-      // Limpiar carrito después del envío (CRO: evitar envíos repetidos accidentalmente)
       setTimeout(() => {
         cart = [];
         saveCartState();
         updateCartUI();
         toggleCartDrawer(false);
-        // Redirigir al cliente
-        window.open(whatsappURL, '_blank');
-      }, 1500);
+        window.open(whatsappURL, "_blank", "noopener,noreferrer");
+      }, 700);
     }
 
-    // Sistema de Alertas Flotantes No-Invasivas (Sustituto de alert() prohibido)
     function showToast(htmlContent) {
-      const container = document.getElementById('toast-container');
-      
-      const toast = document.createElement('div');
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
       toast.className = "bg-dark-800/95 backdrop-blur-md border border-white/10 p-4 rounded-2xl shadow-2xl flex items-center justify-between text-sm text-slate-100 pointer-events-auto transition-all duration-300 transform translate-x-12 opacity-0";
       toast.innerHTML = `
         <div class="flex-grow pr-4 text-xs font-semibold leading-relaxed">${htmlContent}</div>
-        <button class="text-slate-500 hover:text-white transition-colors" onclick="this.parentElement.remove()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      `;
-
+        <button type="button" class="text-slate-500 hover:text-white transition-colors" aria-label="Cerrar notificación"><i class="fa-solid fa-xmark"></i></button>`;
+      toast.querySelector("button").addEventListener("click", () => toast.remove());
       container.appendChild(toast);
-
-      // Gatillar animación de entrada
+      setTimeout(() => toast.classList.remove("translate-x-12", "opacity-0"), 50);
       setTimeout(() => {
-        toast.classList.remove('translate-x-12', 'opacity-0');
-      }, 50);
-
-      // Remover automáticamente
-      setTimeout(() => {
-        toast.classList.add('translate-x-12', 'opacity-0');
+        toast.classList.add("translate-x-12", "opacity-0");
         setTimeout(() => toast.remove(), 300);
       }, 4500);
     }
